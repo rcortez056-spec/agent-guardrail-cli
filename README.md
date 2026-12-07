@@ -6,7 +6,6 @@ A CLI tool that audits AI agent actions before they fire — issuing a **pass/fa
 
 Built for 10–50 employee companies who are deploying AI agents and need confidence that agents won't hallucinate, leak PII, or make destructive API calls.
 
-**Live demo:** [agent-guardrail-cli.vercel.app](https://agent-guardrail-cli.vercel.app)
 
 ---
 
