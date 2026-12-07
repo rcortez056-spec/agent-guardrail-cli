@@ -1,5 +1,7 @@
 # Agent Guardrail CLI
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-agent--guardrail--cli.vercel.app-00e5ff?style=for-the-badge&logo=vercel&logoColor=black)](https://agent-guardrail-cli.vercel.app) [![Built by Ramon Cortez](https://img.shields.io/badge/Built%20by-Ramon%20Cortez-00ff9d?style=for-the-badge)](https://linkedin.com/in/ramon-cortez-a227a2112)
+
 A CLI tool that audits AI agent actions before they fire — issuing a **pass/fail security verdict** and building an **immutable audit trail** in real time.
 
 Built for 10–50 employee companies who are deploying AI agents and need confidence that agents won't hallucinate, leak PII, or make destructive API calls.
