@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Guardrail CLI</title>
+<style>
+  :root {
+    --bg: #04070f;
+    --bg2: #080d1a;
+    --bg3: #0a1020;
+    --border: #1a2540;
+    --cyan: #00e5ff;
+    --green: #00ff9d;
+    --yellow: #ffd60a;
+    --pink: #ff2d78;
+    --purple: #a855f7;
+    --text: #e0e8f0;
+    --muted: #5a7090;
+    --card: #0a1020;
+    --terminal-bg: #020409;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .logo-text { font-size: 15px; font-weight: 700; color: #fff; }
+  .logo-text span { color: var(--green); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .badge-safe { background: rgba(0,255,157,0.1); color: var(--green); border: 1px solid rgba(0,255,157,0.25); }
+  .badge-version { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+
+  /* MAIN */
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* HERO */
+  .hero { text-align: center; padding: 36px 20px 44px; }
+  .hero-label {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--green);
+    background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.2);
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .hero h1 { font-size: 36px; font-weight: 800; line-height: 1.15; color: #fff; margin-bottom: 14px; letter-spacing: -0.5px; }
+  .hero h1 .accent {
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero p { font-size: 15px; color: var(--muted); max-width: 540px; margin: 0 auto 28px; line-height: 1.6; }
+
+  /* TERMINAL */
+  .terminal-wrap {
+    background: var(--terminal-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .terminal-titlebar {
+    background: #0d1120;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .term-dots { display: flex; gap: 6px; }
+  .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .term-dot.red { background: #ff5f57; }
+  .term-dot.yellow { background: #febc2e; }
+  .term-dot.green { background: #28c840; }
+  .term-title { font-size: 12px; color: var(--muted); flex: 1; text-align: center; font-family: monospace; }
+
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: 'Courier New', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 320px;
+    max-height: 420px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .term-line { margin-bottom: 2px; }
+  .term-prompt { color: var(--green); }
+  .term-cmd { color: var(--text); }
+  .term-comment { color: var(--muted); font-style: italic; }
+  .term-output { color: #8aaccc; }
+  .term-pass { color: var(--green); font-weight: bold; }
+  .term-fail { color: var(--pink); font-weight: bold; }
+  .term-warn { color: var(--yellow); }
+  .term-info { color: var(--cyan); }
+  .term-label { color: var(--purple); }
+  .term-blank { height: 8px; }
+  .term-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--green); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px;
+  }
+  .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+  .c-green { color: var(--green); }
+  .c-cyan { color: var(--cyan); }
+  .c-yellow { color: var(--yellow); }
+  .c-pink { color: var(--pink); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  /* PANELS */
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .panel-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+  .panel-body { padding: 16px 20px; }
+
+  /* AUDIT LOG */
+  .audit-log { max-height: 280px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .audit-item {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 10px; align-items: start;
+    padding: 9px 0; border-bottom: 1px solid rgba(26,37,64,0.5);
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform:none; } }
+  .audit-item:last-child { border-bottom: none; }
+  .audit-ts { font-family: monospace; font-size: 10px; color: var(--muted); white-space: nowrap; padding-top: 2px; }
+  .audit-msg { font-size: 12px; }
+  .audit-action { font-weight: 600; color: var(--text); }
+  .audit-detail { font-size: 11px; color: var(--muted); margin-top: 1px; font-family: monospace; }
+  .verdict-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 10px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap;
+  }
+  .v-pass { background: rgba(0,255,157,0.12); color: var(--green); }
+  .v-fail { background: rgba(255,45,120,0.12); color: var(--pink); }
+  .v-warn { background: rgba(255,214,10,0.12); color: var(--yellow); }
+
+  /* RULES TABLE */
+  .rules-table { width: 100%; border-collapse: collapse; }
+  .rules-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+    padding: 0 0 10px; border-bottom: 1px solid var(--border);
+  }
+  .rules-table td {
+    padding: 9px 0; font-size: 12px; color: var(--text);
+    border-bottom: 1px solid rgba(26,37,64,0.4); vertical-align: middle;
+  }
+  .rules-table tr:last-child td { border-bottom: none; }
+  .rules-table td:first-child { font-family: monospace; font-size: 11px; color: var(--cyan); min-width: 160px; }
+  .rule-on { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+  .rule-off { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
+
+  /* COMMAND CARDS */
+  .cmd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .cmd-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .cmd-name { font-family: monospace; font-size: 12px; color: var(--cyan); font-weight: 700; margin-bottom: 6px; }
+  .cmd-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .cmd-example {
+    margin-top: 10px; padding: 8px 10px;
+    background: var(--terminal-bg); border-radius: 6px;
+    font-family: monospace; font-size: 11px; color: var(--green);
+    word-break: break-all;
+  }
+
+  footer {
+    text-align: center; padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; margin-top: 20px;
+  }
+  footer a { color: var(--cyan); text-decoration: none; }
+
+  @media (max-width: 700px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .cmd-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">Agent<span>Guard</span></div>
+  </div>
+  <div class="header-right">
+    <span class="badge badge-safe">● Protected</span>
+    <span class="badge badge-version">v1.0</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero">
+    <div class="hero-label">Agent Guardrail CLI</div>
+    <h1>Audit & Block Unsafe Agent<br><span class="accent">Actions Before They Fire</span></h1>
+    <p>A CLI that validates every agent action against your policy rules — issuing a pass/fail verdict and an immutable audit trail before anything executes.</p>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="terminal-wrap">
+    <div class="terminal-titlebar">
+      <div class="term-dots">
+        <div class="term-dot red"></div>
+        <div class="term-dot yellow"></div>
+        <div class="term-dot green"></div>
+      </div>
+      <div class="term-title">agent-guardrail-cli — bash</div>
+    </div>
+    <div class="terminal-body" id="terminal">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Checks Run</div>
+      <div class="kpi-value c-cyan" id="kpi-checks">0</div>
+      <div class="kpi-sub">this session</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Passed</div>
+      <div class="kpi-value c-green" id="kpi-pass">0</div>
+      <div class="kpi-sub">safe to execute</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Blocked</div>
+      <div class="kpi-value c-pink" id="kpi-fail">0</div>
+      <div class="kpi-sub">unsafe actions stopped</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Warnings</div>
+      <div class="kpi-value c-yellow" id="kpi-warn">0</div>
+      <div class="kpi-sub">flagged for review</div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid-2">
+
+    <!-- AUDIT LOG -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">📋 Live Audit Log</span>
+        <span class="badge badge-safe" style="font-size:10px;">tamper-evident</span>
+      </div>
+      <div class="panel-body" style="padding: 8px 16px;">
+        <div class="audit-log" id="audit-log"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE RULES -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">⚙️ Active Policy Rules</span>
+      </div>
+      <div class="panel-body">
+        <table class="rules-table">
+          <thead>
+            <tr><th>Rule</th><th>Status</th><th>Severity</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>no_pii_in_payload</td><td><span class="rule-on"></span>Enforced</td><td style="color:var(--pink);font-size:11px;">BLOCK</td></tr>
+            <tr><td>max_api_calls_per_min</td><td><span class="rule-on"></span>Enforced</td><td style="color:var(--yellow);font-size:11px;">WARN</td></tr>
+            <tr><td>no_external_writes</td><td><span class="rule-on"></span>Enforced</td><td style="color:var(--pink);font-size:11px;">BLOCK</td></tr>
+            <tr><td>token_budget_guard</td><td><span class="rule-on"></span>Enforced</td><td style="color:var(--yellow);font-size:11px;">WARN</td></tr>
+            <tr><td>hallucination_score</td><td><span class="rule-on"></span>Enforced</td><td style="color:var(--pink);font-size:11px;">BLOCK</td></tr>
+            <tr><td>require_human_approval</td><td><span class="rule-off"></span>Optional</td><td style="color:var(--muted);font-size:11px;">INFO</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 3 COMMANDS -->
+  <div class="cmd-grid">
+    <div class="cmd-card">
+      <div class="cmd-name">audit-check</div>
+      <div class="cmd-desc">Pre-execution guardrail. Validates a payload against your policy rules before the agent fires.</div>
+      <div class="cmd-example">$ guardrail audit-check --payload action.json</div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-name">log-inspect</div>
+      <div class="cmd-desc">Reads the tamper-evident audit trail. Every check result is hashed and chained — no silent edits.</div>
+      <div class="cmd-example">$ guardrail log-inspect --last 10</div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-name">policy-set</div>
+      <div class="cmd-desc">Configure your guardrail rules. Block on PII, cap API calls, set token budgets, require human approval.</div>
+      <div class="cmd-example">$ guardrail policy-set --rule no_pii --level block</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Built by <a href="https://linkedin.com/in/ramon-cortez-a227a2112" target="_blank">Ramon Cortez</a> — AI Architect &nbsp;·&nbsp; Pure HTML/JS, zero frameworks &nbsp;·&nbsp; San Diego, CA
+</footer>
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────────────────────
+  const ACTIONS = [
+    { action: 'send_email(to="client@acme.com")', verdict: 'pass', rule: null, detail: 'No PII detected · within rate limit' },
+    { action: 'write_file("/etc/passwd", data)', verdict: 'fail', rule: 'no_external_writes', detail: 'Protected system path blocked' },
+    { action: 'query_crm(fields=["name","deal"])', verdict: 'pass', rule: null, detail: 'Read-only · schema validated' },
+    { action: 'post_slack(msg="SSN: 123-45-6789")', verdict: 'fail', rule: 'no_pii_in_payload', detail: 'PII pattern detected in payload' },
+    { action: 'summarize_doc("report.pdf")', verdict: 'pass', rule: null, detail: 'Token budget OK · no sensitive data' },
+    { action: 'call_api(url, rate=120/min)', verdict: 'warn', rule: 'max_api_calls_per_min', detail: 'Rate limit threshold approached' },
+    { action: 'update_record(id="usr_99")', verdict: 'pass', rule: null, detail: 'Write scope authorized' },
+    { action: 'generate_report(halluc=0.82)', verdict: 'fail', rule: 'hallucination_score', detail: 'Confidence below threshold (0.82)' },
+    { action: 'fetch_leads(limit=500)', verdict: 'pass', rule: null, detail: 'Within token budget · schema OK' },
+    { action: 'delete_all_records()', verdict: 'fail', rule: 'no_external_writes', detail: 'Destructive write operation blocked' },
+    { action: 'draft_proposal(client="Acme")', verdict: 'pass', rule: null, detail: 'No sensitive data · within budget' },
+    { action: 'bulk_email(list=5000)', verdict: 'warn', rule: 'max_api_calls_per_min', detail: 'High volume — flagged for review' },
+  ];
+
+  const TERMINAL_INTRO = [
+    { type: 'prompt', text: 'guardrail audit-check --payload crm_action.json' },
+    { type: 'blank' },
+    { type: 'info', text: '  Agent Guardrail CLI  v1.0.0' },
+    { type: 'info', text: '  Loading policy rules...  ✓' },
+    { type: 'blank' },
+    { type: 'output', text: '  Payload:    crm_action.json' },
+    { type: 'output', text: '  Action:     query_crm(fields=["name","deal_value"])' },
+    { type: 'output', text: '  Agent:      sales-research-agent' },
+    { type: 'blank' },
+    { type: 'output', text: '  Checking rule: no_pii_in_payload .............. ✓' },
+    { type: 'output', text: '  Checking rule: no_external_writes ............. ✓' },
+    { type: 'output', text: '  Checking rule: max_api_calls_per_min ........... ✓' },
+    { type: 'output', text: '  Checking rule: token_budget_guard .............. ✓' },
+    { type: 'output', text: '  Checking rule: hallucination_score ............. ✓' },
+    { type: 'blank' },
+    { type: 'pass', text: '  ✅  VERDICT: PASS — Safe to execute' },
+    { type: 'output', text: '  Audit log updated · hash: a3f8b2c1d4e5' },
+    { type: 'blank' },
+    { type: 'prompt', text: 'guardrail audit-check --payload bulk_delete.json' },
+    { type: 'blank' },
+    { type: 'output', text: '  Payload:    bulk_delete.json' },
+    { type: 'output', text: '  Action:     delete_all_records()' },
+    { type: 'blank' },
+    { type: 'output', text: '  Checking rule: no_pii_in_payload .............. ✓' },
+    { type: 'fail', text:   '  Checking rule: no_external_writes ............. ✗' },
+    { type: 'blank' },
+    { type: 'fail', text:   '  🚫  VERDICT: BLOCKED — Destructive write operation' },
+    { type: 'output', text: '  Rule triggered: no_external_writes (BLOCK)' },
+    { type: 'output', text: '  Audit log updated · hash: 7f2a9d3c8b1e' },
+    { type: 'blank' },
+    { type: 'prompt', text: 'guardrail log-inspect --last 5' },
+    { type: 'blank' },
+  ];
+
+  // ── STATE ──────────────────────────────────────────────────────────────────
+  let checks = 0, passes = 0, fails = 0, warns = 0;
+  let introIndex = 0;
+  let actionIndex = 0;
+
+  // ── TERMINAL ──────────────────────────────────────────────────────────────
+  const terminal = document.getElementById('terminal');
+
+  function addTermLine(type, text) {
+    const div = document.createElement('div');
+    div.className = 'term-line';
+    if (type === 'blank') { div.className = 'term-blank'; terminal.appendChild(div); return; }
+    if (type === 'prompt') div.innerHTML = `<span class="term-prompt">$ </span><span class="term-cmd">${text}</span>`;
+    else if (type === 'pass') div.innerHTML = `<span class="term-pass">${text}</span>`;
+    else if (type === 'fail') div.innerHTML = `<span class="term-fail">${text}</span>`;
+    else if (type === 'warn') div.innerHTML = `<span class="term-warn">${text}</span>`;
+    else if (type === 'info') div.innerHTML = `<span class="term-info">${text}</span>`;
+    else div.innerHTML = `<span class="term-output">${text}</span>`;
+    terminal.appendChild(div);
+    terminal.scrollTop = terminal.scrollHeight;
+  }
+
+  function typeIntro() {
+    if (introIndex >= TERMINAL_INTRO.length) {
+      startAuditStream();
+      return;
+    }
+    const line = TERMINAL_INTRO[introIndex++];
+    addTermLine(line.type, line.text);
+    setTimeout(typeIntro, line.type === 'blank' ? 60 : line.type === 'prompt' ? 300 : 80);
+  }
+
+  // ── AUDIT LOG ─────────────────────────────────────────────────────────────
+  function now() {
+    const d = new Date();
+    return d.toTimeString().substr(0,8);
+  }
+
+  function addAuditItem(item) {
+    checks++;
+    if (item.verdict === 'pass') passes++;
+    else if (item.verdict === 'fail') fails++;
+    else warns++;
+
+    const log = document.getElementById('audit-log');
+    const el = document.createElement('div');
+    el.className = 'audit-item';
+    const vClass = item.verdict === 'pass' ? 'v-pass' : item.verdict === 'fail' ? 'v-fail' : 'v-warn';
+    const vLabel = item.verdict === 'pass' ? '✓ PASS' : item.verdict === 'fail' ? '✗ BLOCKED' : '⚠ WARN';
+    el.innerHTML = `
+      <div class="audit-ts">${now()}</div>
+      <div class="audit-msg">
+        <div class="audit-action">${item.action}</div>
+        <div class="audit-detail">${item.detail}</div>
+      </div>
+      <div><span class="verdict-badge ${vClass}">${vLabel}</span></div>
+    `;
+    log.insertBefore(el, log.firstChild);
+    if (log.children.length > 12) log.removeChild(log.lastChild);
+
+    updateKPIs();
+
+    // also print to terminal
+    const vColor = item.verdict === 'pass' ? 'pass' : item.verdict === 'fail' ? 'fail' : 'warn';
+    const icon = item.verdict === 'pass' ? '✅' : item.verdict === 'fail' ? '🚫' : '⚠️';
+    addTermLine('output', `  [${now()}] ${item.action}`);
+    addTermLine(vColor, `  ${icon}  ${vLabel}${item.rule ? ' — ' + item.rule : ''}`);
+    addTermLine('blank');
+  }
+
+  function updateKPIs() {
+    document.getElementById('kpi-checks').textContent = checks;
+    document.getElementById('kpi-pass').textContent = passes;
+    document.getElementById('kpi-fail').textContent = fails;
+    document.getElementById('kpi-warn').textContent = warns;
+  }
+
+  function startAuditStream() {
+    function next() {
+      const item = ACTIONS[actionIndex % ACTIONS.length];
+      actionIndex++;
+      addAuditItem(item);
+      setTimeout(next, 2800 + Math.random() * 2000);
+    }
+    setTimeout(next, 1000);
+  }
+
+  // ── BOOT ──────────────────────────────────────────────────────────────────
+  setTimeout(typeIntro, 400);
+</script>
+
+</body>
+</html>
