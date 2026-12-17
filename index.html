@@ -242,7 +242,7 @@
   <div class="hero">
     <div class="hero-label">Agent Guardrail CLI</div>
     <h1>Audit & Block Unsafe Agent<br><span class="accent">Actions Before They Fire</span></h1>
-    <p>A CLI that validates every agent action against your policy rules — issuing a pass/fail verdict and an immutable audit trail before anything executes.</p>
+    <p>A CLI that validates every agent action against your policy rules — issuing a pass/fail verdict and an audit trail before anything executes. This page is a scripted simulation of that design; the CLI is not built yet.</p>
   </div>
 
   <!-- TERMINAL -->
@@ -291,7 +291,7 @@
     <div class="panel">
       <div class="panel-header">
         <span class="panel-title">📋 Live Audit Log</span>
-        <span class="badge badge-safe" style="font-size:10px;">tamper-evident</span>
+        <span class="badge badge-safe" style="font-size:10px;">simulated</span>
       </div>
       <div class="panel-body" style="padding: 8px 16px;">
         <div class="audit-log" id="audit-log"></div>
@@ -331,7 +331,7 @@
     </div>
     <div class="cmd-card">
       <div class="cmd-name">log-inspect</div>
-      <div class="cmd-desc">Reads the tamper-evident audit trail. Every check result is hashed and chained — no silent edits.</div>
+      <div class="cmd-desc">Planned: read the audit trail. In this simulation the log and hashes are scripted for display.</div>
       <div class="cmd-example">$ guardrail log-inspect --last 10</div>
     </div>
     <div class="cmd-card">
@@ -367,7 +367,7 @@
   const TERMINAL_INTRO = [
     { type: 'prompt', text: 'guardrail audit-check --payload crm_action.json' },
     { type: 'blank' },
-    { type: 'info', text: '  Agent Guardrail CLI  v1.0.0' },
+    { type: 'info', text: '  Agent Guardrail CLI  (simulation)' },
     { type: 'info', text: '  Loading policy rules...  ✓' },
     { type: 'blank' },
     { type: 'output', text: '  Payload:    crm_action.json' },
