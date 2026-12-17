@@ -2,7 +2,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-agent--guardrail--cli.vercel.app-00e5ff?style=for-the-badge&logo=vercel&logoColor=black)](https://agent-guardrail-cli.vercel.app) [![Built by Ramon Cortez](https://img.shields.io/badge/Built%20by-Ramon%20Cortez-00ff9d?style=for-the-badge)](https://linkedin.com/in/ramon-cortez-a227a2112)
 
-A CLI tool that audits AI agent actions before they fire — issuing a **pass/fail security verdict** and building an **immutable audit trail** in real time.
+A simulation of a CLI design that audits AI agent actions before they fire and issues a **pass/fail verdict**. The page is scripted; the CLI itself is not built yet. See Honest limits.
 
 Built for 10–50 employee companies who are deploying AI agents and need confidence that agents won't hallucinate, leak PII, or make destructive API calls.
 
@@ -11,7 +11,7 @@ Built for 10–50 employee companies who are deploying AI agents and need confid
 
 ## What It Does
 
-Before any agent action executes, run it through `guardrail audit-check`. It validates the payload against your active policy rules and returns a clear verdict:
+In the design, before any agent action executes you run it through `guardrail audit-check`. It validates the payload against your active policy rules and returns a clear verdict:
 
 ```
 ✅  VERDICT: PASS — Safe to execute
@@ -19,7 +19,7 @@ Before any agent action executes, run it through `guardrail audit-check`. It val
 ⚠️  VERDICT: WARN — Rate limit threshold approached
 ```
 
-Every check is logged to a tamper-evident audit trail with a unique hash — no silent edits, no missing records.
+In the design, every check is logged to an audit trail. In this simulation the log entries and hashes are fixed text.
 
 ---
 
@@ -28,7 +28,7 @@ Every check is logged to a tamper-evident audit trail with a unique hash — no 
 | Command | Purpose |
 |---|---|
 | `guardrail audit-check --payload <file.json>` | Pre-execution audit — validates action against policy rules |
-| `guardrail log-inspect --last <n>` | Read the tamper-evident audit trail |
+| `guardrail log-inspect --last <n>` | Planned: read the audit trail |
 | `guardrail policy-set --rule <name> --level <block\|warn>` | Configure guardrail rules |
 
 ---
@@ -84,6 +84,19 @@ Most AI agent failures are silent — the agent runs, something goes wrong, and 
 - Real-time KPI counters: checks run, passed, blocked, warned
 
 ---
+
+## Honest limits
+
+- **There is no `guardrail` command.** The repo is one static HTML page, `index.html`. The commands above describe the planned design.
+- **Verdicts are scripted.** The payload, rule results and PASS/BLOCKED/WARN outcomes are fixed text, not computed from a policy.
+- **No audit log exists.** The hashes shown (`a3f8b2c1d4e5`, `7f2a9d3c8b1e`) are hardcoded. Nothing is stored, hashed or chained.
+- **The KPI counters** only count the scripted steps on screen and reset on reload.
+- **No tests or CI**, because there is no logic outside the page.
+
+## Planned (not built)
+
+- A real CLI that checks a JSON payload against policy rules.
+- A hash-chained audit file with a verifier that recomputes every hash. [airlock](https://github.com/rcortez056-spec/airlock) already does this for tool calls.
 
 ## Author
 
